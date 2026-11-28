@@ -1,0 +1,27 @@
+{
+  "name": "procureflow-manager-service",
+  "version": "1.0.0",
+  "description": "ProcureFlow Manager Review Service",
+  "main": "lambda.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "node server.js",
+    "zip": "npm install --omit=dev --install-links && npx --yes bestzip@2.2.1 lambda.zip lambda.js src node_modules package.json && npm install --install-links"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1179.0",
+    "@aws-sdk/client-eventbridge": "^3.1179.0",
+    "@aws-sdk/client-secrets-manager": "^3.1179.0",
+    "@aws-sdk/lib-dynamodb": "^3.1179.0",
+    "@vendia/serverless-express": "^4.12.6",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "procureflow-lib": "file:../procureflow-shared/lib",
+    "serverless-http": "^4.0.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "procureflow-lib",
+  "version": "1.0.0",
+  "description": "Shared code used by every ProcureFlow service: config/secrets, database, JWT auth, validation, errors, logging, events",
+  "main": "index.js",
+  "license": "MIT",
+  "dependencies": {
+    "@aws-sdk/client-eventbridge": "^3.700.0",
+    "@aws-sdk/client-secrets-manager": "^3.700.0",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}

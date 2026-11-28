@@ -1,0 +1,25 @@
+{
+  "name": "procureflow-shared",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProcureFlow shared repository: frontend, auth-service, shared library, shared infrastructure and integrated tests (Group 20)",
+  "scripts": {
+    "db:setup": "node infra/db/setup-db.js",
+    "dev:gateway": "node dev/gateway.js",
+    "local:setup": "node dev/setup-local-env.js",
+    "local:start": "node dev/start-all.js",
+    "local:stop": "node dev/stop-all.js",
+    "local:check": "node dev/check-local.js",
+    "test:e2e": "node tests/e2e.mjs",
+    "postman": "node tests/make-postman.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-eventbridge": "^3.1179.0",
+    "@aws-sdk/client-secrets-manager": "^3.1179.0",
+    "bcryptjs": "^2.4.3",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1"
+  }
+}

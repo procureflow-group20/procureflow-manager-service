@@ -1,0 +1,19 @@
+{
+  "name": "procureflow-auth-service",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ProcureFlow auth-service Lambda (shared by the team)",
+  "main": "lambda.js",
+  "scripts": {
+    "dev": "node server.js",
+    "zip": "npm install --omit=dev --install-links && npx --yes bestzip@2.2.1 lambda.zip lambda.js src node_modules package.json && npm install --install-links"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "procureflow-lib": "file:../lib",
+    "serverless-http": "^3.2.0"
+  },
+  "devDependencies": {
+    "dotenv": "^16.4.7"
+  }
+}

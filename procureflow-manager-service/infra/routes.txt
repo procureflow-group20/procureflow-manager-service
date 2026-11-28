@@ -1,0 +1,7 @@
+GET /api/manager/summary
+GET /api/manager/requests
+GET /api/manager/requests/{id}
+POST /api/manager/requests/{id}/forward
+POST /api/manager/requests/{id}/ask
+POST /api/manager/requests/{id}/reject
+POST /api/manager/requests/{id}/answer

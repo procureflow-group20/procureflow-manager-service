@@ -1,0 +1,10 @@
+# auth-service routes on the shared HTTP API (one "METHOD /path" per line)
+GET /api/auth/health
+GET /api/auth/departments
+POST /api/auth/register
+POST /api/auth/login
+GET /api/auth/me
+OPTIONS /api/auth/departments
+OPTIONS /api/auth/register
+OPTIONS /api/auth/login
+OPTIONS /api/auth/me

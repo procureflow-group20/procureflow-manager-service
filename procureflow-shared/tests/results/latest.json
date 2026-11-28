@@ -1,0 +1,465 @@
+{
+  "base": "http://localhost:8080",
+  "ranAt": "2026-11-23T20:49:31.351Z",
+  "results": [
+    {
+      "id": "INT-01",
+      "area": "Auth",
+      "scenario": "Seeded users log in and receive a JWT",
+      "expected": "200 for every role",
+      "actual": "200 x8",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-02",
+      "area": "Auth",
+      "scenario": "GET /api/auth/me returns the profile from the token",
+      "expected": "200",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"user\":{\"id\":\"b21ae2f8-e1e7-4850-8e0c-32c595e6cf45\",\"name\":\"Karim Adel\",\"email\":\"it.manager@procureflow.test\",\"role\":\"MANAGER\",\"departmentId\":\"ba9cb141-85a2-4f"
+    },
+    {
+      "id": "INT-03",
+      "area": "Request",
+      "scenario": "Employee reads the active vendor list (from Finance service)",
+      "expected": "200, active vendors only",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"vendors\":[{\"id\":\"5152567f-d1ba-41d2-8f49-b53a758139df\",\"name\":\"B.TECH Business\"},{\"id\":\"c8d82d3f-3de2-4fee-8df2-f5e186b7ebb7\",\"name\":\"Dell Technologies Egypt\""
+    },
+    {
+      "id": "INT-04",
+      "area": "Request",
+      "scenario": "Live exchange rate USD->EGP (external API, cached)",
+      "expected": "200 with rateToEgp",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"currency\":\"USD\",\"rateToEgp\":50,\"rateDate\":\"2026-11-23T20:29:26.000Z\",\"cached\":true}"
+    },
+    {
+      "id": "INT-05",
+      "area": "Request",
+      "scenario": "Employee submits a request with 2 quotes (USD selected)",
+      "expected": "201, PENDING_MANAGER, total converted to EGP",
+      "actual": "201 PENDING_MANAGER total=50000",
+      "result": "PASS",
+      "evidence": "{\"request\":{\"id\":\"a2893945-5678-4832-aca5-b5896deea556\",\"status\":\"PENDING_MANAGER\",\"totalAmountEgp\":50000,\"createdAt\":\"2026-11-23T20:49:28.807Z\"},\"quotes\":[{\"id"
+    },
+    {
+      "id": "INT-06",
+      "area": "Request",
+      "scenario": "Quote PDF uploaded to the private S3 bucket with a presigned POST",
+      "expected": "200 form, S3 accepts file",
+      "actual": "200 / S3 204",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-07",
+      "area": "Request",
+      "scenario": "Owner gets a 5-minute download link for the quote",
+      "expected": "200 with signed URL",
+      "actual": "200 / download 200",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-08",
+      "area": "Request",
+      "scenario": "Employee lists and searches own requests",
+      "expected": "200 containing the new request",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"items\":[{\"id\":\"a2893945-5678-4832-aca5-b5896deea556\",\"title\":\"Laptops for the support team\",\"status\":\"PENDING_MANAGER\",\"suggestedPriority\":\"HIGH\",\"finalPriori"
+    },
+    {
+      "id": "INT-09",
+      "area": "Manager",
+      "scenario": "Manager sees the request in the department queue",
+      "expected": "200 containing the request",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"items\":[{\"id\":\"a2893945-5678-4832-aca5-b5896deea556\",\"title\":\"Laptops for the support team\",\"status\":\"PENDING_MANAGER\",\"suggestedPriority\":\"HIGH\",\"finalPriori"
+    },
+    {
+      "id": "INT-10",
+      "area": "Manager",
+      "scenario": "Manager reads own department budget from the Finance service",
+      "expected": "200 with remaining",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"budget\":{\"departmentId\":\"ba9cb141-85a2-4f0e-b40c-4c72662ec840\",\"departmentName\":\"Information Technology\",\"period\":\"2026-11\",\"allocated\":150000,\"spent\":0,\"rema"
+    },
+    {
+      "id": "INT-11",
+      "area": "Manager",
+      "scenario": "Manager asks the employee a question",
+      "expected": "200, NEEDS_INFO",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"id\":\"a2893945-5678-4832-aca5-b5896deea556\",\"status\":\"NEEDS_INFO\"}"
+    },
+    {
+      "id": "INT-12",
+      "area": "Request",
+      "scenario": "Resubmit without answering is refused",
+      "expected": "400 ANSWER_REQUIRED",
+      "actual": "400 ANSWER_REQUIRED",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"ANSWER_REQUIRED\",\"message\":\"Answer the question before resubmitting\"}}"
+    },
+    {
+      "id": "INT-13",
+      "area": "Request",
+      "scenario": "Employee answers and resubmits -> back to the manager",
+      "expected": "201 then 200 PENDING_MANAGER",
+      "actual": "201 / 200 PENDING_MANAGER",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-14",
+      "area": "Manager",
+      "scenario": "Manager forwards with final priority -> RequestForwarded event -> finance queue",
+      "expected": "200 PENDING_FINANCE, request in finance queue",
+      "actual": "200 PENDING_FINANCE / queue URGENT",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-15",
+      "area": "Request",
+      "scenario": "Employee cannot edit after forwarding",
+      "expected": "409 NOT_EDITABLE",
+      "actual": "409 NOT_EDITABLE",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"NOT_EDITABLE\",\"message\":\"A request in status PENDING_FINANCE cannot be edited\"}}"
+    },
+    {
+      "id": "INT-16",
+      "area": "Finance",
+      "scenario": "Finance asks BOTH employee and manager for information",
+      "expected": "200 NEEDS_INFO target BOTH",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"id\":\"a2893945-5678-4832-aca5-b5896deea556\",\"status\":\"NEEDS_INFO\",\"target\":\"BOTH\"}"
+    },
+    {
+      "id": "INT-17",
+      "area": "Integration",
+      "scenario": "Employee answers first: request waits for the manager too",
+      "expected": "200, still NEEDS_INFO",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"id\":\"a2893945-5678-4832-aca5-b5896deea556\",\"status\":\"NEEDS_INFO\"}"
+    },
+    {
+      "id": "INT-18",
+      "area": "Integration",
+      "scenario": "Manager answers: request returns to finance",
+      "expected": "201, PENDING_FINANCE",
+      "actual": "201",
+      "result": "PASS",
+      "evidence": "{\"message\":{\"id\":\"0331308e-4900-45ec-bd83-4286f0e9a67a\",\"createdAt\":\"2026-11-23T20:49:29.972Z\"},\"status\":\"PENDING_FINANCE\"}"
+    },
+    {
+      "id": "INT-19",
+      "area": "Finance",
+      "scenario": "Approve a reduced amount: budget checked and deducted in one transaction",
+      "expected": "200 APPROVED, remaining budget reduced",
+      "actual": "200 APPROVED, budget -49000",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-20",
+      "area": "Request",
+      "scenario": "Employee sees APPROVED, approved amount, decision and history",
+      "expected": "200",
+      "actual": "200 APPROVED, 8 history rows",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-21",
+      "area": "Finance",
+      "scenario": "Decision is in the append-only DynamoDB audit log",
+      "expected": "200 with APPROVED entry",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"requestId\":\"a2893945-5678-4832-aca5-b5896deea556\",\"trail\":[{\"requestId\":\"a2893945-5678-4832-aca5-b5896deea556\",\"ts\":\"2026-11-23T20:49:29.913Z#ba739d\",\"action\""
+    },
+    {
+      "id": "INT-22",
+      "area": "Finance",
+      "scenario": "Dashboard counters and department budgets",
+      "expected": "200",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"period\":\"2026-11\",\"byStatus\":[{\"status\":\"APPROVED\",\"count\":1,\"totalEgp\":50000}],\"oldestPending\":null,\"budgets\":[{\"departmentId\":\"3a6fe71d-b686-40cc-99c1-c2e4b"
+    },
+    {
+      "id": "INT-23",
+      "area": "Finance",
+      "scenario": "Finance adds a vendor (201) and a duplicate is refused (409)",
+      "expected": "201 then 409",
+      "actual": "201 / 409",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-24",
+      "area": "Finance",
+      "scenario": "Deactivated vendor cannot be used in a new request",
+      "expected": "200 then 422 VENDOR_INACTIVE",
+      "actual": "200 / 422 VENDOR_INACTIVE",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-25",
+      "area": "Request",
+      "scenario": "Employee cancels a pending request",
+      "expected": "204, CANCELLED",
+      "actual": "204 CANCELLED",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "INT-26",
+      "area": "Manager",
+      "scenario": "Manager rejects with a reason; missing reason is refused",
+      "expected": "400 then 200 REJECTED",
+      "actual": "400 / 200 REJECTED",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-01",
+      "area": "Unauthenticated",
+      "scenario": "No token on a protected route",
+      "expected": "401",
+      "actual": "401 UNAUTHENTICATED",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"UNAUTHENTICATED\",\"message\":\"Login required\"}}"
+    },
+    {
+      "id": "SEC-02",
+      "area": "Unauthenticated",
+      "scenario": "Tampered JWT (role changed to FINANCE, old signature)",
+      "expected": "401",
+      "actual": "401 INVALID_TOKEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"}}"
+    },
+    {
+      "id": "SEC-03",
+      "area": "Unauthenticated",
+      "scenario": "Unsigned JWT with alg \"none\"",
+      "expected": "401",
+      "actual": "401 INVALID_TOKEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"INVALID_TOKEN\",\"message\":\"Invalid or expired token\"}}"
+    },
+    {
+      "id": "SEC-04",
+      "area": "Unauthorized role",
+      "scenario": "Employee calls the finance approve endpoint",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Your role is not allowed to do this\"}}"
+    },
+    {
+      "id": "SEC-05",
+      "area": "Unauthorized role",
+      "scenario": "Employee calls the manager queue",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Your role is not allowed to do this\"}}"
+    },
+    {
+      "id": "SEC-06",
+      "area": "Unauthorized role",
+      "scenario": "Manager calls the finance pending queue",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Your role is not allowed to do this\"}}"
+    },
+    {
+      "id": "SEC-07",
+      "area": "Unauthorized role",
+      "scenario": "Employee tries to add a vendor",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Your role is not allowed to do this\"}}"
+    },
+    {
+      "id": "SEC-08",
+      "area": "Ownership",
+      "scenario": "Employee opens another employee's request by changing the id (IDOR)",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"This request belongs to another employee\"}}"
+    },
+    {
+      "id": "SEC-09",
+      "area": "Ownership",
+      "scenario": "Manager of Marketing opens an IT request",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"This request belongs to another department\"}}"
+    },
+    {
+      "id": "SEC-10",
+      "area": "Ownership",
+      "scenario": "Manager of Marketing reads the IT department budget",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"Managers can only see their own department budget\"}}"
+    },
+    {
+      "id": "SEC-11",
+      "area": "Ownership",
+      "scenario": "Employee of another department downloads someone else's quote file",
+      "expected": "403",
+      "actual": "403 FORBIDDEN",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"You cannot open this quote\"}}"
+    },
+    {
+      "id": "SEC-12",
+      "area": "Invalid input",
+      "scenario": "Negative amount, missing title, two selected quotes",
+      "expected": "400 with details",
+      "actual": "400 VALIDATION_ERROR",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"VALIDATION_ERROR\",\"message\":\"Invalid input\",\"details\":[\"title is required\",\"quotes[0].amount must be greater than 0\"]}}"
+    },
+    {
+      "id": "SEC-13",
+      "area": "Invalid input",
+      "scenario": "Malformed JSON, invalid id and a 200 KB body",
+      "expected": "400 / 400 / 413",
+      "actual": "400 / 400 / 413",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-14",
+      "area": "Invalid input",
+      "scenario": "SQL injection text in the search box",
+      "expected": "200, no rows, no error",
+      "actual": "200",
+      "result": "PASS",
+      "evidence": "{\"items\":[],\"page\":1,\"size\":20,\"total\":0}"
+    },
+    {
+      "id": "SEC-15",
+      "area": "Invalid input",
+      "scenario": "Expired quote and unsupported currency",
+      "expected": "422 / 400",
+      "actual": "422 / 400",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-16",
+      "area": "Business rule",
+      "scenario": "Approve more than requested",
+      "expected": "400 AMOUNT_ABOVE_REQUESTED",
+      "actual": "400 AMOUNT_ABOVE_REQUESTED",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"AMOUNT_ABOVE_REQUESTED\",\"message\":\"Approved amount cannot be more than the requested 70000.00 EGP\"}}"
+    },
+    {
+      "id": "SEC-17",
+      "area": "Business rule",
+      "scenario": "Two approvals at the same moment exceed the budget (120,000 EGP, 2 x 70,000)",
+      "expected": "one 200, one 409 BUDGET_EXCEEDED",
+      "actual": "200 + 409 BUDGET_EXCEEDED",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-18",
+      "area": "Business rule",
+      "scenario": "Deciding an already decided request",
+      "expected": "409 WRONG_STATUS",
+      "actual": "409 WRONG_STATUS",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"WRONG_STATUS\",\"message\":\"Finance cannot decide while the request is APPROVED\"}}"
+    },
+    {
+      "id": "SEC-19",
+      "area": "Invalid input",
+      "scenario": "Fake PDF (text file renamed) is blocked before download",
+      "expected": "422 FILE_REJECTED",
+      "actual": "422 FILE_REJECTED",
+      "result": "PASS",
+      "evidence": "{\"error\":{\"code\":\"FILE_REJECTED\",\"message\":\"The uploaded file is not a real PDF/PNG/JPEG and was blocked\"}}"
+    },
+    {
+      "id": "SEC-20",
+      "area": "Auth",
+      "scenario": "Registration ignores an injected role (privilege escalation attempt)",
+      "expected": "201, role EMPLOYEE",
+      "actual": "201",
+      "result": "PASS",
+      "evidence": "{\"user\":{\"id\":\"ee70ab82-847d-413b-897e-d101c649bdfe\",\"name\":\"Eve Tester\",\"email\":\"eve1795466970590@procureflow.test\",\"role\":\"EMPLOYEE\",\"department_id\":\"3a6fe71d"
+    },
+    {
+      "id": "SEC-21",
+      "area": "Auth",
+      "scenario": "Wrong e-mail and wrong password give the same answer (no user enumeration)",
+      "expected": "identical 401",
+      "actual": "401 \"Invalid e-mail or password\" / 401",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-22",
+      "area": "Auth",
+      "scenario": "Brute force: 5 wrong passwords lock the account, even the right password is refused",
+      "expected": "401 x5 then 423",
+      "actual": "401,401,401,401,401 then 423",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-23",
+      "area": "Hardening",
+      "scenario": "Security headers on API responses; unknown route gives 404 without stack trace",
+      "expected": "nosniff, DENY, 404 JSON",
+      "actual": "headers ok / 404",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-24",
+      "area": "Secret exposure",
+      "scenario": "Repository scan: no passwords, keys, tokens or connection strings committed",
+      "expected": "0 findings",
+      "actual": "0 findings",
+      "result": "PASS",
+      "evidence": ""
+    },
+    {
+      "id": "SEC-25",
+      "area": "Least privilege",
+      "scenario": "Database roles: requests_svc cannot set amounts or cancel an approved request, finance_svc cannot delete decisions, manager_svc cannot read password hashes",
+      "expected": "permission denied / trigger blocks",
+      "actual": "permission denied / trigger blocked / permission denied / permission denied",
+      "result": "PASS",
+      "evidence": ""
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Floci (local AWS emulator). Start: docker compose -f infra/floci/docker-compose.yml up -d
+# Use the same docker-compose.yml you used in the labs if your instructor's version differs.
+services:
+  floci:
+    image: floci/floci:latest
+    container_name: floci
+    ports:
+      - "4566:4566"
+    environment:
+      - FLOCI_STORAGE_MODE=persistent
+      - AWS_DEFAULT_REGION=us-east-1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # Floci starts Lambda containers
+      - floci-data:/app/data
+volumes:
+  floci-data:
